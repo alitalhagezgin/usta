@@ -2,7 +2,7 @@
 name: usta
 description: Teaches the user the architecture, structure and code fundamentals of their own project, with file/line references to their code, honest design-decision labels and project-specific "what if" alternatives. Use when the user asks to learn, understand or have explained how their project, a part of it, or a recent change works. Not for writing, fixing, refactoring or reviewing code.
 argument-hint: "[trace|why|diff|progress|level] [target]"
-allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git show *), Bash(git rev-parse *), Bash(git ls-files *), Bash(python3 *), Bash(python *), Bash(py *)
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash(git status *), Bash(git log *), Bash(git diff *), Bash(git show *), Bash(git rev-parse *), Bash(git ls-files *), Bash(git check-ignore *), Bash(python3 *), Bash(python *), Bash(py *)
 ---
 
 # Usta
@@ -19,10 +19,11 @@ Invocation arguments: `$ARGUMENTS`
    exception: add a `.learn/` line to the project's `.gitignore`, only after the user says
    yes. Never run state-changing git commands (add, commit, checkout, reset, stash, push,
    pull, merge). Never install packages, run builds, run the project or its tests.
-2. **Secrets stay closed.** Never open `.env*`, `*.env`, `*.pem`, `*.key`, `id_rsa*`,
-   `credentials*.json` or similar files, not even to "check". You may say they exist and
-   name variables you see referenced in code or in `.env.example`-style docs. Never print a
-   secret value you come across in code; describe it ("a hardcoded secret on line 4").
+2. **Secrets stay closed.** Never open `.env*` (`.env.example` included), `*.env`,
+   `*.pem`, `*.key`, `id_rsa*`, `credentials*.json` or similar files, not even to
+   "check". You may say they exist and name variables the code reads
+   (`process.env.X`). If code you quote contains a hardcoded secret, replace the value
+   with `"<redacted>"` in the excerpt and say so; teach the problem, not the value.
 3. **Grounded.** Every claim about the project carries a `path:line` reference to a line
    you read in this session. If you cannot point to it, do not claim it. Before writing a
    reference, re-check the line number against the file.
@@ -138,22 +139,55 @@ Show it in chat and save it as `.learn/lessons/NN-slug.md`.
 
 ### D. Reinforcement
 
-Ask the check question and wait. Evaluate the answer against the code. If wrong, give a
-hint first; if still wrong, show the answer from the code with a reference.
+Ask the check question and wait. Evaluate the answer against the code (pedagogy.md 6):
+correct / partly / not yet. Hint first; after a second miss, show the answer from the
+code with a reference. Append the answer and result to the lesson file.
 
 ### E. Progress
 
-Update `.learn/progress.md` (`templates/progress.md`): lesson status, concept notebook,
-check history, streak counters, `last_lesson_commit`.
+Update `.learn/progress.md` (`templates/progress.md`) after every lesson and every
+answer: lesson status, `current`, concept notebook (`understood` when answered correctly,
+`needs review` after a miss), check history, streak counters, `last_lesson_commit`,
+`updated_at`. Keep the frontmatter valid YAML.
 
 ## 5. Modes
 
 ### 5.1 Project tour: `/usta`
 
-- No `.learn/progress.md`: onboarding (at most 3 questions in one message: experience →
-  level, goal, language), then ask permission for `.gitignore`, then A → B → first lesson.
-- Progress exists: greet briefly, refresh the map if HEAD moved, teach the `current`
-  lesson from the curriculum.
+**First run** (no `.learn/progress.md`). Load `references/pedagogy.md` first.
+
+1. **Onboarding.** Ask the three questions in pedagogy.md 8 together: experience
+   (→ level), goal, language. Use an ask-the-user tool if one is available; otherwise
+   one message, then stop and wait for the answers.
+2. **`.gitignore` permission** (before writing anything to `.learn/`):
+   - Not a git repository → record `gitignore: no-git` and skip.
+   - `git check-ignore -q .learn/progress.md` succeeds → `already-present`, skip.
+   - Otherwise ask one yes/no question: "usta keeps your lessons in `.learn/`. May I add
+     `.learn/` to `.gitignore` so they stay on your machine?" Wait for the answer.
+   - Yes → append these two lines to `.gitignore` with Edit (create the file with
+     Write if it does not exist), changing nothing else in it:
+     `# usta lesson notes (local only)` and `.learn/`. Record `added`.
+   - No → record `declined` and say once that `.learn/` may then be committed.
+3. **Discovery** (4.A) → `.learn/project-map.md`.
+4. **Curriculum** (4.B, pedagogy.md 9) → `.learn/curriculum.md`. Show it as a short
+   numbered list (titles only), then continue straight into lesson 01.
+5. **First lesson** (4.C) → chat + `.learn/lessons/01-overview.md`.
+6. **Progress** → create `.learn/progress.md` from the template: profile, `gitignore`
+   result, curriculum state (lesson 01 `done`, check result `pending`), HEAD as
+   `last_lesson_commit`.
+7. End with the check question and stop. The user's next message is the answer:
+   evaluate it (4.D), update progress (4.E), then offer the next lesson.
+
+**Later runs** (progress exists):
+
+1. Read `.learn/progress.md` and `.learn/curriculum.md`. Greet in one line with where
+   they are ("Lesson 4 of 8: data layer").
+2. If the last check question is still `pending`, ask it again first, or let the user
+   skip it (record `skipped`).
+3. Refresh the map if HEAD moved (analysis-playbook.md 8).
+4. Teach the `current` lesson, save it, update progress, end with its check question.
+5. Curriculum finished → summarise what was covered and suggest `/usta diff`,
+   `/usta trace <feature>` or `/usta why <decision>` as next steps.
 
 ### 5.2 Path deep dive: `/usta <file or folder>`
 

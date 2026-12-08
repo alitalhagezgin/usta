@@ -9,6 +9,7 @@ gitignore: {{added | declined | already-present | no-git}}
 curriculum:
   current: {{NN of the next lesson to teach}}
   completed: [{{01}}, {{02}}]
+  last_check: {{pending | answered | skipped}}
 last_lesson_commit: {{short HEAD hash when the last lesson was taught, or "none"}}
 streak:
   correct: {{consecutive correct answers, reset on a miss}}
@@ -46,7 +47,7 @@ Delete all HTML comments before saving.
 
 | Date | Lesson | Question | Result |
 |---|---|---|---|
-| {{YYYY-MM-DD}} | {{03}} | {{question in a few words}} | {{correct | partly | not yet}} |
+| {{YYYY-MM-DD}} | {{03}} | {{question in a few words}} | {{pending | correct | partly | not yet | skipped}} |
 
 ## Other sessions
 
