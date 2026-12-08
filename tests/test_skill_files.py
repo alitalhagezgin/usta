@@ -2,9 +2,10 @@
 
 import re
 import subprocess
+import sys
 import unittest
 
-from support import REPO_ROOT, git_available
+from support import REPO_ROOT, SCRIPTS_DIR, git_available
 
 SKILL_DIR = REPO_ROOT / "skills" / "usta"
 SKILL_MD = SKILL_DIR / "SKILL.md"
@@ -16,11 +17,7 @@ READ_ONLY_GIT = {"status", "log", "diff", "show", "rev-parse", "ls-files", "chec
 
 # Files SKILL.md already points to but a later milestone delivers.
 # Remove entries as the files land; the test then guards them.
-PENDING_FILES = {
-    "references/decisions-catalog.md",  # M5
-    "references/i18n/tr-terms.md",  # M5
-    "references/stacks/react-nextjs.md",  # M5
-}
+PENDING_FILES = set()
 
 # Turkish-specific letters, built from code points so this file stays ASCII.
 TURKISH_CHARS = re.compile("[" + "".join(map(chr, (
@@ -129,6 +126,75 @@ class LanguageRuleTests(unittest.TestCase):
                 if TURKISH_CHARS.search(line):
                     offenders.append(f"{rel}:{number}")
         self.assertEqual(offenders, [])
+
+
+class KnowledgeLayerTests(unittest.TestCase):
+    """M5 knowledge files: catalog, concept cards, stack guides, Turkish glossary."""
+
+    REFS = SKILL_DIR / "references"
+
+    def read(self, rel):
+        return (self.REFS / rel).read_text(encoding="utf-8")
+
+    def test_catalog_has_at_least_25_complete_entries(self):
+        text = self.read("decisions-catalog.md")
+        entries = re.split(r"^### ", text, flags=re.M)[1:]
+        self.assertGreaterEqual(len(entries), 25)
+        for entry in entries:
+            with self.subTest(entry=entry.splitlines()[0]):
+                for field in ("**Options:**", "**Choose:**", "**Common default:**",
+                              "**Typical ⚠️:**", "**Find it:**"):
+                    self.assertIn(field, entry)
+
+    def test_catalog_ids_are_unique_and_sequential(self):
+        ids = re.findall(r"^### D(\d\d) ", self.read("decisions-catalog.md"), flags=re.M)
+        self.assertEqual([int(i) for i in ids], list(range(1, len(ids) + 1)))
+
+    def test_stack_references_match_the_scanner(self):
+        sys.path.insert(0, str(SCRIPTS_DIR))
+        saved, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+        try:
+            import scan_project
+        finally:
+            sys.path.pop(0)
+            sys.dont_write_bytecode = saved
+        for name in sorted(set(scan_project.STACK_REFERENCES.values())):
+            with self.subTest(stack=name):
+                text = self.read(f"stacks/{name}.md")
+                for section in ("Folder structure", "Request lifecycle",
+                                "Common problems", "Official documentation"):
+                    self.assertIn(section, text)
+                self.assertIn("https://", text)
+
+    def test_concept_cards_have_all_fields(self):
+        names = ("architecture-patterns", "data-layer", "state-management", "auth",
+                 "api-design", "config-env-deploy")
+        for name in names:
+            text = self.read(f"concepts/{name}.md")
+            cards = re.split(r"^## \d+\. ", text, flags=re.M)[1:]
+            with self.subTest(file=name):
+                self.assertGreaterEqual(len(cards), 5)
+            for card in cards:
+                with self.subTest(file=name, card=card.splitlines()[0]):
+                    for field in ("**What:**", "**Signals:**", "**Common mistakes:**",
+                                  "**Alternatives:**"):
+                        self.assertIn(field, card)
+
+    def test_turkish_glossary_has_at_least_60_terms(self):
+        text = self.read("i18n/tr-terms.md")
+        section = text.split("## 4. Glossary", 1)[1].split("\n## 5.", 1)[0]
+        rows = [line for line in section.splitlines()
+                if line.startswith("| ") and not line.startswith("| Term")]
+        self.assertGreaterEqual(len(rows), 60)
+
+    def test_turkish_heading_map_covers_lesson_sections(self):
+        template = (SKILL_DIR / "templates" / "lesson.md").read_text(encoding="utf-8")
+        headings = re.findall(r"^## (.+)$", template, flags=re.M)
+        self.assertTrue(headings)
+        terms = self.read("i18n/tr-terms.md")
+        for heading in headings:
+            with self.subTest(heading=heading):
+                self.assertIn(f"| {heading} |", terms)
 
 
 if __name__ == "__main__":
