@@ -167,11 +167,13 @@ answer: lesson status, `current`, concept notebook (`understood` when answered c
 
 **First run** (no `.learn/progress.md`). Load `references/pedagogy.md` first.
 
-1. **Onboarding.** Ask the three questions in pedagogy.md 8 together: experience
-   (→ level), goal, language. Prefer an ask-the-user tool (e.g. AskUserQuestion) for
-   these and for the `.gitignore` question: the answers then arrive within this turn,
+1. **Onboarding** (pedagogy.md 8), in two steps: first the language question on its
+   own, asked in both languages; then experience (→ level), goal and the `.gitignore`
+   question together, written in the chosen language. Prefer an ask-the-user tool
+   (e.g. AskUserQuestion) for both steps: the answers then arrive within this turn,
    while this skill's tool permissions are still granted, so steps 3-6 run without
-   extra permission prompts. Without such a tool, send one message and wait.
+   extra permission prompts. Without such a tool, send the language question, wait,
+   then send the rest in one message and wait.
 2. **`.gitignore` permission** (before writing anything to `.learn/`):
    - Not a git repository → record `gitignore: no-git` and skip.
    - `git check-ignore -q .learn/progress.md` succeeds → `already-present`, skip.

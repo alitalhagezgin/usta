@@ -176,7 +176,7 @@ without a yes):
 
 - The profile language (`en` or `tr`) is used for chat and every `.learn/` file.
 - Before onboarding there is no profile: default to the language the user
-  writes in. A bare `/usta` with no text → ask in the onboarding message.
+  writes in. Onboarding asks for the language first (section 8).
 - Code, identifiers, file paths, commands and library names are never translated.
 - Lesson slugs and file names stay English (`03-request-journey.md`).
 - Turkish output: load `references/i18n/tr-terms.md` first and follow it.
@@ -185,10 +185,21 @@ without a yes):
 
 ## 8. Onboarding
 
-Runs once, on the first `/usta` with no `.learn/progress.md`. At most three
-questions, asked together. If an ask-the-user tool (for example
-AskUserQuestion) is available, use it with these choices; otherwise send one
-plain message with numbered questions and wait.
+Runs once, on the first `/usta` with no `.learn/progress.md`. Two steps, because
+the language answer decides how every later question is written. If an
+ask-the-user tool (for example AskUserQuestion) is available, use it for both
+steps; otherwise send plain messages and wait after each step.
+
+**Step 1: language, alone.** One question, written in both languages so either
+reader understands it: "Which language should I teach in? / Dersler hangi dilde
+olsun?" Options: "English" and "Türkçe", each with its description in its own
+language ("All lessons and notes in English." / Turkish equivalent). Put the
+language of the user's message first if they wrote any text. Add nothing else in
+one language only: any extra line is bilingual too, or left out. Wait for the answer.
+
+**Step 2: the rest, in the chosen language**, asked together: experience (→
+level), goal, and the `.gitignore` question (SKILL.md 5.1 step 2) when it applies.
+Use the wording below, translated with `references/i18n/tr-terms.md` for Turkish.
 
 1. **Experience → level**
    - "The project was mostly written by AI; I rarely read code." → beginner
@@ -197,12 +208,14 @@ plain message with numbered questions and wait.
    - "I write code comfortably and want depth, trade-offs or a new stack." → advanced
 2. **Goal**: understand my project · prepare for interviews · learn this stack ·
    join a team that uses this codebase · other (free text).
-3. **Language**: English or Türkçe. Pre-select the language of the user's message.
+3. **`.gitignore`**: the yes/no question from SKILL.md 5.1 step 2, unless that
+   step says to skip it.
 
-Unclear answers → intermediate and the user's message language; say so in one
-line ("I'll start at intermediate; `/usta level` changes it any time.").
+Unclear answers → intermediate, and for language the user's message language
+(English when there is none); say so in one line ("I'll start at intermediate;
+`/usta level` changes it any time.").
 
-Then the `.gitignore` step (SKILL.md 5.1). Then discovery, curriculum, first lesson.
+Then discovery, curriculum, first lesson.
 
 **How the goal shapes teaching:**
 
