@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: library-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/library}
+    username: ${DATABASE_USER:library}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+server:
+  port: 8080
+
+library:
+  max-active-loans: 3
+  loan-days: 14

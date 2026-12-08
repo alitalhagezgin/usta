@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>QuickNotes</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>QuickNotes</h1>
+    <div id="login">
+      <input id="email" placeholder="email" />
+      <input id="password" type="password" placeholder="password" />
+      <button onclick="login()">Login</button>
+    </div>
+    <div id="weather"></div>
+    <ul id="notes"></ul>
+    <form id="new-note" onsubmit="addNote(event)">
+      <input id="title" placeholder="title" />
+      <textarea id="body"></textarea>
+      <button>Add</button>
+    </form>
+    <script src="app.js"></script>
+  </body>
+</html>
