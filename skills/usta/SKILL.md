@@ -76,6 +76,14 @@ If you were invoked automatically (no slash command), map the request to the clo
 5. **Project map**: make sure `.learn/project-map.md` is current (4.A). Modes `progress`
    and `level` skip this.
 
+### Command shape
+
+The pre-approved commands (`git log`, `git diff`, `python3`, …) only match a plain,
+single command run from the project root. Anything else makes the user approve it by
+hand. So: one command per Bash call; no `cd`, `&&`, `;`, `|`, `$?`, shell variables or
+`git -C`; literal quoted paths. If a command is denied, continue without it (Read and
+Grep can answer most questions) and do not retry it in another form.
+
 ### Running the scripts
 
 Find a Python 3 interpreter once per session. Try in order, and stop at the first that

@@ -35,7 +35,8 @@ MAX_LIST_ITEMS = 60
 
 EXCLUDED_DIRS = frozenset({
     "node_modules", ".git", "dist", "build", "target", ".next", "venv", ".venv",
-    "__pycache__", ".learn", ".gradle", ".turbo", ".cache", "coverage",
+    # .claude holds Claude Code config and, for a per-project install, usta itself.
+    "__pycache__", ".learn", ".claude", ".gradle", ".turbo", ".cache", "coverage",
     ".pytest_cache", ".mypy_cache", ".tox", ".idea", ".nuxt", ".svelte-kit",
     ".parcel-cache", ".vercel", ".serverless",
 })

@@ -113,6 +113,20 @@ class ExclusionTests(unittest.TestCase):
         for name in ("node_modules", "dist/", "build/", ".learn"):
             self.assertNotIn(name, data["tree"])
 
+    def test_skill_installed_in_project_is_not_scanned(self):
+        # Per-project install: <project>/.claude/skills/usta/ must not count as project code.
+        for use_git in (False, True) if git_available() else (False,):
+            with self.subTest(git=use_git), TempProject("nextjs-app", git_init=use_git) as project:
+                project.write(".claude/skills/usta/scripts/scan_project.py", "import os\n")
+                project.write(".claude/settings.json", "{}")
+                if use_git:
+                    git(project.path, "add", "-A")
+                    git(project.path, "commit", "-qm", "track claude config")
+                code, _, data = scan(project.path)
+                self.assertEqual(code, 0)
+                self.assertNotIn(".claude", data["tree"])
+                self.assertNotIn("Python", data["languages"])
+
     def test_gitignore_without_git(self):
         with TempProject() as project:
             project.write(".gitignore", "secret_stuff/\n*.log\n/only-root.txt\n")
