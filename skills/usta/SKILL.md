@@ -66,11 +66,14 @@ If you were invoked automatically (no slash command), map the request to the clo
 2. **Profile**: read `.learn/progress.md` if it exists and take level and language from
    its frontmatter. If it does not exist:
    - Tour mode: run onboarding (5.1).
-   - Other modes: do not interrupt. Use the language of the user's message and level
+   - Other modes: do not run onboarding. Use the language of the user's message and level
      `intermediate`. At the end, mention once that `/usta` sets up a personal curriculum.
-3. **Language**: write all output in the profile language. If it is Turkish, load
+3. **Before the first write to `.learn/`**: if there is no `.learn/progress.md`, run the
+   `.gitignore` step (5.1 step 2) first, in every mode. Then create `.learn/progress.md`
+   with the defaults above, `goal: ""` and `onboarded_at: none`.
+4. **Language**: write all output in the profile language. If it is Turkish, load
    `references/i18n/tr-terms.md` before writing.
-4. **Project map**: make sure `.learn/project-map.md` is current (4.A). Modes `progress`
+5. **Project map**: make sure `.learn/project-map.md` is current (4.A). Modes `progress`
    and `level` skip this.
 
 ### Running the scripts
@@ -182,8 +185,10 @@ answer: lesson status, `current`, concept notebook (`understood` when answered c
 
 **Later runs** (progress exists):
 
-1. Read `.learn/progress.md` and `.learn/curriculum.md`. Greet in one line with where
-   they are ("Lesson 4 of 8: data layer").
+1. Read `.learn/progress.md` and `.learn/curriculum.md`. If `onboarded_at` is `none` or
+   there is no curriculum yet (the user started with another mode), run onboarding
+   (skip the `.gitignore` question, it was answered), then steps 3-7 above. Otherwise
+   greet in one line with where they are ("Lesson 4 of 8: data layer").
 2. If the last check question is still `pending`, ask it again first, or let the user
    skip it (record `skipped`).
 3. Refresh the map if HEAD moved (analysis-playbook.md 8).
@@ -191,25 +196,110 @@ answer: lesson status, `current`, concept notebook (`understood` when answered c
 5. Curriculum finished → summarise what was covered and suggest `/usta diff`,
    `/usta trace <feature>` or `/usta why <decision>` as next steps.
 
+### Ad-hoc lessons (modes 5.2-5.5)
+
+Path, concept, trace and why each produce one lesson with `templates/lesson.md`, the
+check question flow (4.D) and a progress update (4.E). They are not curriculum lessons:
+
+- **Numbering:** curriculum lessons use 01-49; ad-hoc lessons use 50 and up (next free
+  number among existing `.learn/lessons/5*-*.md` files), e.g. `50-trace-delete-task.md`.
+  Slug: `<mode>-<topic>` in English kebab-case.
+- Frontmatter `mode` is `path`, `concept`, `trace` or `why`.
+- Log them in progress "Other sessions"; add new concepts to the concept notebook.
+- If the topic matches a curriculum lesson that is still `todo`, say so in one line
+  ("This is lesson 06 of your curriculum; I'll mark it done.") and mark it `done`.
+
 ### 5.2 Path deep dive: `/usta <file or folder>`
 
-Teach that part with the lesson template: its role in the architecture first, then its
-internals, then its decisions. Save as a lesson with mode `path`.
+Big to small: the part's role in the architecture, then its internals, then its decisions.
+
+1. **Guard rails.** An env or secret file → do not open it; teach what the file is
+   for and which code reads its variables. A path inside `node_modules`, `target` or
+   another dependency folder → teach what the package does and where this project
+   uses it. A path that does not exist → say so and suggest close matches (Glob).
+2. **Folder.** List its contents (summarise if more than ~25 files). Place it in the
+   architecture with the project map's layers. Use `import_graph.py` edges to show who
+   depends on it and what it depends on. Pick the 1-3 most important files (hubs,
+   entry points) for "How does it work?". Decisions to label: how the folder is
+   organised and named, what lives here versus elsewhere.
+3. **File.** Who imports it (in-edges) and what it imports (out-edges); its main
+   exports. Files over ~300 lines: give an outline with line ranges first, then teach
+   the most important part and offer the rest as follow-ups.
+4. If the user gave `path:line`, centre the lesson on that line and its function.
 
 ### 5.3 Concept: `/usta <concept>`
 
-Explain the concept, then show where and how this project uses it. If the project does
-not use it, say so plainly and show where it would fit in this project's structure.
+1. **Normalise** the concept: synonyms map to one name ("login", "authentication" →
+   auth). Turkish input maps through the glossary in `references/i18n/tr-terms.md`.
+   Too broad ("state", "data") → pick the most likely meaning for this project and say
+   which you chose.
+2. **Load** the matching `references/concepts/*.md` card when one exists and use its
+   recognition signals to search the project (Grep, Glob, project map).
+3. **Found:** explain the concept briefly, then teach it through this project's code.
+   Several usages → compare them (e.g. two data-fetching styles side by side).
+4. **Not found:** say so plainly and say what you searched for. Then show where it
+   would fit here: which folder, which files would change, what it would replace (the
+   "What if it were different?" table carries this). Be honest about whether this
+   project needs it at all.
+5. Not a software concept, or unrelated to the project → a short answer and a pointer
+   back to what usta can teach.
 
 ### 5.4 Trace: `/usta trace <feature>`
 
-Follow one feature end to end (UI → handler → API call → route → service → DB →
-response). Give every step a `path:line`. Finish with an ASCII summary of the flow.
+Follow one feature end to end and make the request's journey visible.
+
+1. **Find the feature.** Grep UI text, route paths, handler and function names for
+   the feature's words (`delete task` → "Delete", `removeTask`, `DELETE`, `/tasks/`).
+   Several candidates → pick the most central, name the others in one line.
+2. **Walk the steps in order**, skipping layers the project does not have (and saying
+   so: "no service layer; the route calls Prisma directly"):
+
+   | Step | Look for |
+   |---|---|
+   | Trigger | Button, form, link, scheduled job, CLI command |
+   | Client logic | Event handler, store action, hook |
+   | Network call | `fetch`/`axios` URL and method, server action, form `action` |
+   | Server entry | Route file, `app.get(...)`, `@GetMapping`, controller method |
+   | Guards | Middleware, auth/session checks, ownership checks |
+   | Validation | Schema parse, `@Valid`, manual checks |
+   | Business logic | Service / use case, rules |
+   | Data access | ORM / repository / SQL call, and the model or table it touches |
+   | Response | Status code and body shape |
+   | Back in the UI | State update, re-render, redirect, error display |
+
+3. **Each step:** `path:line`, one sentence on what happens, and what data travels
+   (e.g. `{ title }` JSON, a `Task` row). Put labels where decisions sit, and any ⚠️ at
+   the exact step where it applies (e.g. a missing ownership check).
+4. **Boundaries:** where the flow leaves the project (external API, library internals,
+   database engine), mark it `→ external: <what>` and stop there.
+5. **Lesson shape:** "Where is it in your project?" becomes the numbered step list;
+   "How does it work?" holds the ASCII summary plus one excerpt of the most important
+   step. ASCII summary format:
+
+   ```
+   [Delete button] TaskItem.tsx:22
+      └─▶ removeTask(id)            useTaskStore.ts:53
+            └─▶ DELETE /api/tasks/:id   (fetch)
+                  └─▶ DELETE handler     api/tasks/[id]/route.ts:30
+                        └─▶ db.task.delete  route.ts:37   ⚠️ no owner check
+                              └─▶ SQLite (Task)
+   ```
 
 ### 5.5 Why: `/usta why <decision>`
 
-Labelled decision analysis, an alternatives table, and "what would change in this
-project" for each alternative. Check `references/decisions-catalog.md` for the entry.
+1. **Pin the decision** to code: where it shows up (`package.json` line, config,
+   imports, annotations). Count its footprint with Grep (e.g. "`db.` is called in 7
+   files"); the count makes the alternatives concrete.
+2. **Not in this project** ("why redux" but the project uses Zustand) → say so, then
+   analyse the choice the project did make, with the asked-for option as an alternative.
+3. **Evidence:** README, code comments, and git history (analysis-playbook.md 6;
+   `git log -S "<library>"` finds when it arrived). Quote it, or write "likely reason".
+4. **Catalog:** search `references/decisions-catalog.md` for the entry and use its
+   alternatives, when-to-use and typical ⚠️ list as a checklist, not as the answer.
+5. **Lesson shape:** "Why is it like this?" leads, with the label and full reasoning.
+   "What if it were different?" has the level's number of alternatives; each names the
+   files and the usage count that would change. End the Why section with a short
+   verdict: keep it / revisit when X happens / change it (⚠️ only), and why.
 
 ### 5.6 Live mode: `/usta diff [scope]`
 
