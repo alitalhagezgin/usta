@@ -31,4 +31,4 @@ First public release.
 - Test fixtures (`nextjs-app`, `spring-boot-api`, `express-messy`), a stdlib
   `unittest` suite and CI on Ubuntu and Windows.
 
-[0.1.0]: https://github.com/OWNER/usta/releases/tag/v0.1.0
+[0.1.0]: https://github.com/alitalhagezgin/usta/releases/tag/v0.1.0

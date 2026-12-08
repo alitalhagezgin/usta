@@ -5,7 +5,7 @@
 *Usta: çırağına zanaatini öğreten kişi.*
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/OWNER/usta/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/usta/actions/workflows/ci.yml)
+[![CI](https://github.com/alitalhagezgin/usta/actions/workflows/ci.yml/badge.svg)](https://github.com/alitalhagezgin/usta/actions/workflows/ci.yml)
 
 [English](README.md) | **Türkçe**
 
@@ -100,7 +100,7 @@ Python yoksa usta, Claude'un kendi dosya araçlarıyla tarar).
 **1. usta'yı indir**
 
 ```bash
-git clone https://github.com/OWNER/usta.git
+git clone https://github.com/alitalhagezgin/usta.git
 ```
 
 **2. Projene kur** (kopya `skills/usta/` altına düşsün diye önce `skills`

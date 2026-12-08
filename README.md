@@ -5,7 +5,7 @@
 *Usta (Turkish): a master craftsman who teaches an apprentice.*
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/OWNER/usta/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/usta/actions/workflows/ci.yml)
+[![CI](https://github.com/alitalhagezgin/usta/actions/workflows/ci.yml/badge.svg)](https://github.com/alitalhagezgin/usta/actions/workflows/ci.yml)
 
 **English** | [Türkçe](README.tr.md)
 
@@ -97,7 +97,7 @@ without it usta scans with Claude's own file tools).
 **1. Get usta**
 
 ```bash
-git clone https://github.com/OWNER/usta.git
+git clone https://github.com/alitalhagezgin/usta.git
 ```
 
 **2. Install it into your project** (create the `skills` folder first, so the

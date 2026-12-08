@@ -22,7 +22,7 @@ are often a better concept card or a sharper stack guide, not code.
 ## Setup and tests
 
 ```bash
-git clone https://github.com/OWNER/usta.git
+git clone https://github.com/alitalhagezgin/usta.git
 cd usta
 python -m unittest discover -s tests -v
 ```
