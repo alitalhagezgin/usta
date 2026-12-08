@@ -277,12 +277,13 @@ Follow one feature end to end and make the request's journey visible.
    step. ASCII summary format:
 
    ```
-   [Delete button] TaskItem.tsx:22
-      └─▶ removeTask(id)            useTaskStore.ts:53
+   [Delete button]               src/components/TaskItem.tsx:22
+      └─▶ removeTask(id)         src/store/useTaskStore.ts:53
             └─▶ DELETE /api/tasks/:id   (fetch)
-                  └─▶ DELETE handler     api/tasks/[id]/route.ts:30
-                        └─▶ db.task.delete  route.ts:37   ⚠️ no owner check
-                              └─▶ SQLite (Task)
+                  └─▶ DELETE handler    src/app/api/tasks/[id]/route.ts:30
+                        └─▶ db.task.delete   src/app/api/tasks/[id]/route.ts:37
+                              │   ⚠️ no owner check
+                              └─▶ SQLite (Task)   → external
    ```
 
 ### 5.5 Why: `/usta why <decision>`
@@ -329,6 +330,8 @@ Write only these paths (create folders as needed through Write):
   lessons are not being saved and that allowing writes to `.learn/` (for example with
   `/permissions`) turns saving on. Never retry a denied write more than once.
 - In chat, reference code as `src/lib/db.ts:12` (clickable in terminals and IDEs).
+  Always write the full path from the project root, also on repeat mentions and inside
+  ASCII diagrams: never a bare `route.ts:31`, since many files can share a name.
 - In `.learn/lessons/` and `.learn/diffs/` files, use relative markdown links:
   `[db.ts:12](../../src/lib/db.ts#L12)`. In files directly in `.learn/`, use `../`.
 - Code excerpts: at most ~20 lines, verbatim, with their real line range.

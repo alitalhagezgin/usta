@@ -112,7 +112,7 @@ It must name files, lines or behaviour of **this** project.
 | Weak (generic) | Strong (project-specific) |
 |---|---|
 | "Redux needs more boilerplate." | "`src/store/useTaskStore.ts` would split into a slice, a store file and a Provider in `src/app/layout.tsx`; the three components that call `useTaskStore` would switch to `useSelector`/`useDispatch`." |
-| "Raw SQL is faster." | "Each `db.task.*` call in `src/app/api/tasks/route.ts:12` and `:30` becomes a hand-written query; you lose the type of `task` and the generated client in `node_modules/.prisma`." |
+| "Raw SQL is faster." | "Each `db.task.*` call in `src/app/api/tasks/route.ts:12` and `src/app/api/tasks/route.ts:30` becomes a hand-written query; you lose the type of `task` and the generated client in `node_modules/.prisma`." |
 
 Rules:
 - Each alternative: when it is better, what changes here (with links), and its
