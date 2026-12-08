@@ -155,6 +155,22 @@ hint → `correct + 1`, `struggled = 0`. An answer that needed a hint, was
 partly right, or was wrong → `struggled + 1`, `correct = 0`. Record each
 answer in the check question history table.
 
+**Level suggestions** (check after every streak update; never change the level
+without a yes):
+
+| Condition | Suggest | Example wording |
+|---|---|---|
+| `correct` reaches 3 and level is not advanced | One level up | "Three in a row, all from the code. Want me to go deeper from the next lesson (advanced)?" |
+| `struggled` reaches 2 and level is not beginner | One level down | "These two were hard. Want me to slow down and explain more basics (beginner)? Or stay here and I'll give more hints." |
+
+- Ask once, after giving feedback on the answer, as a yes/no question.
+- Set `level_suggestion` to `up` or `down` while the question is open.
+- Yes → change `profile.level`, reset both counters, set `level_suggestion: none`,
+  confirm in one line.
+- No → reset the counter that triggered it, set `level_suggestion: none`, and do
+  not suggest again until the counter reaches the threshold again.
+- The user ignores the question and moves on → treat it as no.
+
 ## 7. Output language
 
 - The profile language (`en` or `tr`) is used for chat and every `.learn/` file.

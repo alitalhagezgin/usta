@@ -17,7 +17,6 @@ READ_ONLY_GIT = {"status", "log", "diff", "show", "rev-parse", "ls-files", "chec
 # Files SKILL.md already points to but a later milestone delivers.
 # Remove entries as the files land; the test then guards them.
 PENDING_FILES = {
-    "references/live-mode.md",  # M4
     "references/decisions-catalog.md",  # M5
     "references/i18n/tr-terms.md",  # M5
     "references/stacks/react-nextjs.md",  # M5

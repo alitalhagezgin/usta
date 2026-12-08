@@ -304,18 +304,44 @@ Follow one feature end to end and make the request's journey visible.
 
 ### 5.6 Live mode: `/usta diff [scope]`
 
-Scopes: none (uncommitted: staged, unstaged and untracked), `last <n>` (last n commits),
-`since-lesson` (since `last_lesson_commit`). Follow `references/live-mode.md`. Save to
-`.learn/diffs/YYYY-MM-DD-slug.md`.
+Load `references/live-mode.md` and follow it step by step.
+
+- Scopes: none → uncommitted work (staged, unstaged, untracked); `last <n>` → the last
+  n commits; `since-lesson` → everything since `last_lesson_commit`.
+- **Always** pass the secret-file exclusions from live-mode.md 2 to every `git diff`
+  and `git ls-files` call. A plain `git diff` can print a tracked `.env`.
+- More than ~500 changed lines → summary first, ask where to focus, stop.
+- Output sections: change summary, new concepts, architecture impact, decisions,
+  attention (⚠️), learning suggestion with one check question.
+- Save to `.learn/diffs/YYYY-MM-DD-slug.md`; log it in progress.
+- Not a git repository → ask which files to explain.
 
 ### 5.7 Progress: `/usta progress`
 
-Summarize from `.learn/progress.md`: lessons done, concepts that need review, next lesson.
+Read-only: needs no project map and writes nothing.
+
+- No `.learn/progress.md` → say there is no progress yet and suggest `/usta`.
+- Otherwise show, briefly:
+  1. Profile line: level, language, goal.
+  2. Curriculum: `done/total`, the finished lessons as a short list, and the next one.
+  3. Concepts marked `needs review` (from the notebook), each with the lesson file
+     that covers it.
+  4. The last five check results and the current streak.
+  5. Ad-hoc lessons and diff sessions (count, plus the latest two).
+  6. One next step: the command to run (`/usta`, or a trace/why for a weak concept).
+- If `level_suggestion` is `up` or `down`, ask that question again.
 
 ### 5.8 Level: `/usta level <level>`
 
-Accept `beginner|intermediate|advanced`, and the Turkish `baslangic|başlangıç|orta|ileri`.
-Update the profile and confirm in one line.
+- Values: `beginner | intermediate | advanced`; Turkish aliases `baslangic`,
+  `başlangıç` → beginner, `orta` → intermediate, `ileri` → advanced.
+- No value or an unknown value → show the current level and the three options with
+  one line each (pedagogy.md 2), and change nothing.
+- Valid value → set `profile.level`, reset both streak counters, set
+  `level_suggestion: none`, and confirm in one line with what changes from the next
+  lesson on. Saved lessons are not rewritten; offer to redo the current lesson at the
+  new level.
+- No progress file yet → session setup step 3 applies (`.gitignore` question first).
 
 ## 6. Files and links
 
