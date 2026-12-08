@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Usta output when the skill is run on this repo itself
+.learn/
+
+# Secrets. The .env files under tests/fixtures/ are fake canary files that the
+# tests rely on; they are tracked on purpose (see tests/fixtures/README.md).
+.env
+.env.*
+!.env.example
+!tests/fixtures/**/.env

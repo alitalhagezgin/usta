@@ -1,0 +1,5 @@
+# Normalize line endings so file:line references stay stable on every OS.
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.jpg binary
