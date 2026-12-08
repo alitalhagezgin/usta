@@ -32,6 +32,7 @@ Do not "fix" these: the tests and the end-to-end checks rely on them.
 - ⚠️ `MemberController` returns JPA entities and takes a raw `Map` body with no validation, unlike `BookController`, which uses DTOs.
 - ⚠️ `LoanService.borrow` checks and then decrements `copiesAvailable` without locking (a race under concurrent requests).
 - ✅ Flyway owns the schema and Hibernate only validates it; constructor injection; `Clock` injected for testability.
+- The README says to run `./mvnw`, but the Maven wrapper is not in the repository (a README/code mismatch the skill found on its own during M3 testing; kept on purpose).
 
 ### express-messy
 - ⚠️ SQL built by string concatenation in every query (SQL injection).
