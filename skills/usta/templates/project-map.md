@@ -12,8 +12,8 @@ usta project map (v1): the cached result of the discovery step.
 - Built from scan_project.py / import_graph.py output plus README, key config
   files and `git log --oneline -n 50`. If the scripts failed, scanner: manual.
 - Refresh only the sections touched by changes when HEAD moves (see SKILL.md).
-- Never copy values from env files. List variable NAMES only, and only from
-  non-secret sources (.env.example, config code).
+- Never open env files, .env.example included. List variable NAMES only, taken
+  from the code and config that read them.
 - Links here are relative to .learn/:  [db.ts](../src/lib/db.ts)
 - Delete all HTML comments before saving.
 -->
