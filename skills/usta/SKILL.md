@@ -157,8 +157,10 @@ answer: lesson status, `current`, concept notebook (`understood` when answered c
 **First run** (no `.learn/progress.md`). Load `references/pedagogy.md` first.
 
 1. **Onboarding.** Ask the three questions in pedagogy.md 8 together: experience
-   (→ level), goal, language. Use an ask-the-user tool if one is available; otherwise
-   one message, then stop and wait for the answers.
+   (→ level), goal, language. Prefer an ask-the-user tool (e.g. AskUserQuestion) for
+   these and for the `.gitignore` question: the answers then arrive within this turn,
+   while this skill's tool permissions are still granted, so steps 3-6 run without
+   extra permission prompts. Without such a tool, send one message and wait.
 2. **`.gitignore` permission** (before writing anything to `.learn/`):
    - Not a git repository → record `gitignore: no-git` and skip.
    - `git check-ignore -q .learn/progress.md` succeeds → `already-present`, skip.
@@ -233,6 +235,9 @@ Write only these paths (create folders as needed through Write):
 .learn/lessons/NN-slug.md                      .learn/diffs/YYYY-MM-DD-slug.md
 ```
 
+- If a write to `.learn/` is denied, keep teaching in chat and say once, briefly, that
+  lessons are not being saved and that allowing writes to `.learn/` (for example with
+  `/permissions`) turns saving on. Never retry a denied write more than once.
 - In chat, reference code as `src/lib/db.ts:12` (clickable in terminals and IDEs).
 - In `.learn/lessons/` and `.learn/diffs/` files, use relative markdown links:
   `[db.ts:12](../../src/lib/db.ts#L12)`. In files directly in `.learn/`, use `../`.
