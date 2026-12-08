@@ -166,7 +166,8 @@ without a yes):
 - Ask once, after giving feedback on the answer, as a yes/no question.
 - Set `level_suggestion` to `up` or `down` while the question is open.
 - Yes → change `profile.level`, reset both counters, set `level_suggestion: none`,
-  confirm in one line.
+  and open the reply with a one-line confirmation ("Level is now advanced.")
+  before the next lesson.
 - No → reset the counter that triggered it, set `level_suggestion: none`, and do
   not suggest again until the counter reaches the threshold again.
 - The user ignores the question and moves on → treat it as no.

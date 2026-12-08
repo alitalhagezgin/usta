@@ -181,5 +181,6 @@ definitions and fewer decisions; advanced users get trade-offs and scale effects
 | Only formatting or renames | Say so (`git diff -M --stat` shows renames); explain the rename's intent if visible |
 | Merge commits in `last <n>` | Use the first-parent diff (`git diff HEAD~<n> HEAD` already does); mention the merge |
 | Binary files | Name them; do not explain contents |
+| `.gitignore` differs only by the `.learn/` line usta added | usta's own change: leave it out of the summary table and the counts. Other `.gitignore` edits are explained as usual |
 | `n` missing, zero, negative or over 50 | Use 1 for missing; otherwise ask for a number from 1 to 50 |
 | The change undoes something a lesson taught | Point to that lesson file and explain what is different now |
