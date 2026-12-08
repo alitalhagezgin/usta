@@ -13,12 +13,12 @@ labels: bug
 
 **Command and context**
 
-- Command: <!-- e.g. /usta trace delete task -->
+- Command: <!-- e.g. /usta trace delete task, or $usta trace delete task in Codex -->
 - Stack and size: <!-- e.g. Next.js 15, ~120 files -->
 - Profile level and language: <!-- from .learn/progress.md -->
 - Scanner: <!-- "script" or "manual" (shown in .learn/project-map.md) -->
 - OS and Python version (if any): <!-- e.g. Windows 11, no Python -->
-- Claude Code version: <!-- claude --version -->
+- Agent and version: <!-- Claude Code: claude --version; Codex: codex --version or the app version -->
 
 **Excerpt**
 

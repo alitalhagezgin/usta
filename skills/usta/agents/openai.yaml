@@ -1,0 +1,4 @@
+interface:
+  display_name: "usta"
+  short_description: "Learn your own project from its code"
+  default_prompt: "Give me a tour of this project and teach me how it is built."

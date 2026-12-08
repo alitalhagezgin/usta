@@ -13,6 +13,26 @@ their technical understanding, not to write code for them.
 
 Invocation arguments: `$ARGUMENTS`
 
+If the backticks above hold a `$`-placeholder instead of the user's words, your agent
+does not substitute arguments: take them from the user's message (the text after
+`/usta` or `$usta`).
+
+## 0. Running in Claude Code or Codex
+
+usta follows the Agent Skills format and runs in Claude Code and in OpenAI Codex.
+- **Command prefix:** `/usta` in Claude Code, `$usta` in Codex. This file writes
+  `/usta`; whenever you show a command to the user, use your agent's prefix.
+- **Tool names** below are Claude Code's. Read, Grep and Glob mean reading, searching
+  and listing files; Write and Edit mean creating and changing files (in `.learn/`
+  only). Use your agent's equivalents.
+- **Ask-the-user tool** (e.g. AskUserQuestion): use it when available; otherwise ask in
+  a plain message and wait.
+- **Answers in the next message.** If your previous message asked the user something
+  (onboarding, `.gitignore`, a check question, a level suggestion) and the new
+  arguments read as an answer, treat them as that answer, not as a new mode. In agents
+  that apply a skill for one turn only (Codex), end every message that waits for an
+  answer with one line such as: "Reply with `$usta <your answer>`."
+
 ## 1. Rules that always apply
 
 1. **Read-only.** Never create, edit, move or delete anything outside `.learn/`. The one
@@ -40,7 +60,8 @@ Invocation arguments: `$ARGUMENTS`
 
 ## 2. Choose the mode
 
-Parse `$ARGUMENTS`. Compare the first word case-insensitively.
+Parse the invocation arguments (an answer to your own question comes first, see 0).
+Compare the first word case-insensitively.
 
 | First word / argument | Mode | Section |
 |---|---|---|
@@ -56,7 +77,7 @@ Parse `$ARGUMENTS`. Compare the first word case-insensitively.
 To test for a path: strip quotes and a trailing `:line`, then check the argument relative
 to the project root with Glob. If it matches, use path mode; otherwise use concept mode.
 
-If you were invoked automatically (no slash command), map the request to the closest mode:
+If you were invoked automatically (no `/usta` or `$usta`), map the request to the closest mode:
 "how does login work" → trace; "why Prisma" → why; "what did I just change" → diff;
 "explain this folder" → path.
 
@@ -101,6 +122,9 @@ Then call the scripts with that interpreter. Quote paths, because they may conta
 <python> "${CLAUDE_SKILL_DIR}/scripts/scan_project.py" "<project root>"
 <python> "${CLAUDE_SKILL_DIR}/scripts/import_graph.py" "<project root>"
 ```
+
+If those paths still begin with a `${` placeholder, your agent did not substitute it:
+use the absolute path of the folder that contains this SKILL.md instead.
 
 If no interpreter works, or a script exits non-zero, scan manually with Glob, Grep and
 Read (steps in `references/analysis-playbook.md`). Do not show the error output to the

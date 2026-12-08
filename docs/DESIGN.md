@@ -69,6 +69,7 @@ Three things make usta different, and the design protects them:
 ```
 skills/usta/
 ├── SKILL.md                 modes, pipeline, rules, when to load which reference
+├── agents/openai.yaml       Codex display metadata (name, short description, default prompt)
 ├── references/              loaded on demand (progressive disclosure)
 │   ├── pedagogy.md          lesson rules, levels, tone, labels, check questions, onboarding
 │   ├── analysis-playbook.md discovery, manual scan, architecture signals, git history
@@ -91,6 +92,15 @@ matches the scan is loaded.
 The scripts use the Python standard library only (3.8+). If Python is missing
 or a script fails, usta scans the project with Glob, Grep and Read instead and
 adds one short line saying so.
+
+**Agent compatibility.** The folder follows the open Agent Skills format and runs
+in Claude Code and OpenAI Codex. Codex reads only `name` and `description` from
+the frontmatter and ignores the rest. `SKILL.md` section 0 bridges the
+differences: the command prefix (`/usta` or `$usta`), tool names, an
+ask-the-user tool that may be missing, and arguments or the skill folder path
+that Codex does not substitute. Codex applies a skill to one message at a time,
+so a message that waits for an answer ends with "Reply with `$usta <your
+answer>`", and an answer to usta's own question is parsed before any mode.
 
 ## 4. Pipeline
 
@@ -221,6 +231,8 @@ Before the first write, usta asks once whether it may add `.learn/` to
 - **Pre-approved tools are narrow.** `allowed-tools` lists only read-only git
   commands and the Python interpreter, not `git *`. Commands are issued one at
   a time so these rules match and the user is not asked again and again.
+  Codex ignores `allowed-tools`; there the user's sandbox and approval settings
+  apply.
 - **Local only.** usta sends nothing anywhere; lessons stay in the project.
 
 ## 12. Decisions and their reasons
@@ -237,7 +249,8 @@ Before the first write, usta asks once whether it may add `.learn/` to
 | Narrow `allowed-tools` (read-only git only) | Pre-approval should never cover commands that change a repository |
 | Live mode triggered by hand | A skill cannot install hooks; `/usta diff` is explicit and predictable |
 | Lessons outside the curriculum numbered 50+ | Ad-hoc lessons never collide with curriculum numbers |
-| Scanner skips `.claude/` | A per-project install of usta must not be taught as project code |
+| Scanner skips `.claude/`, `.agents/` and `.codex/` | A per-project install of usta must not be taught as project code |
+| One skill folder for Claude Code and Codex | Both read the Agent Skills format; a short bridge section beats two copies that drift apart |
 | Labels decided in a fixed order | Problems are never hidden behind a "framework rule" or "best practice" label |
 
 ## 13. Out of scope for v1

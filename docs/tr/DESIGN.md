@@ -69,6 +69,7 @@ usta'yı farklı kılan üç şey var ve tasarım bunları korur:
 ```
 skills/usta/
 ├── SKILL.md                 modlar, pipeline, kurallar, hangi referansın ne zaman yükleneceği
+├── agents/openai.yaml       Codex görünüm bilgileri (ad, kısa açıklama, varsayılan istem)
 ├── references/              ihtiyaç olunca yüklenir (progressive disclosure)
 │   ├── pedagogy.md          ders kuralları, seviyeler, ton, etiketler, kontrol soruları, onboarding
 │   ├── analysis-playbook.md keşif, manuel tarama, mimari sinyaller, git geçmişi
@@ -91,6 +92,16 @@ duyduğunda okunur. Stack rehberlerinden sadece taramayla eşleşen yüklenir.
 Script'ler yalnızca Python standart kütüphanesini kullanır (3.8+). Python yoksa
 ya da bir script hata verirse usta projeyi Glob, Grep ve Read ile tarar ve bunu
 tek kısa satırla belirtir.
+
+**Agent uyumluluğu.** Klasör açık Agent Skills biçimini izler ve hem Claude
+Code'da hem OpenAI Codex'te çalışır. Codex frontmatter'dan yalnızca `name` ve
+`description` alanlarını okur, gerisini yok sayar. `SKILL.md` dosyasının 0.
+bölümü farkları kapatır: komut öneki (`/usta` ya da `$usta`), araç adları,
+bulunmayabilecek soru sorma aracı ve Codex'in yerine koymadığı argümanlar ile
+skill klasörünün yolu. Codex bir skill'i tek bir mesaj için uygular; bu yüzden
+cevap bekleyen her mesaj "Reply with `$usta <your answer>`" satırıyla biter
+(kullanıcıya kendi dilinde yazılır) ve usta'nın kendi sorusuna gelen cevap her
+moddan önce ele alınır.
 
 ## 4. Pipeline
 
@@ -226,7 +237,8 @@ anlatmaya devam eder.
 - **Önceden onaylı araçlar dar tutulur.** `allowed-tools` yalnızca salt okunur
   git komutlarını ve Python yorumlayıcısını içerir, `git *` içermez. Komutlar
   tek tek çalıştırılır; böylece bu kurallar eşleşir ve kullanıcıya tekrar tekrar
-  onay sorulmaz.
+  onay sorulmaz. Codex `allowed-tools` alanını yok sayar; orada kullanıcının
+  sandbox ve onay ayarları geçerlidir.
 - **Yalnızca yerel.** usta hiçbir yere bir şey göndermez; dersler projede kalır.
 
 ## 12. Kararlar ve gerekçeleri
@@ -243,7 +255,8 @@ anlatmaya devam eder.
 | Dar `allowed-tools` (yalnızca salt okunur git) | Ön onay, bir repoyu değiştiren komutları asla kapsamamalı |
 | Canlı mod elle tetiklenir | Skill hook kuramaz; `/usta diff` açık ve öngörülebilir |
 | Müfredat dışı dersler 50+ numaralı | Ek dersler müfredat numaralarıyla asla çakışmaz |
-| Scanner `.claude/` klasörünü atlar | Projeye kurulmuş usta, projenin kodu gibi anlatılmamalı |
+| Scanner `.claude/`, `.agents/` ve `.codex/` klasörlerini atlar | Projeye kurulmuş usta, projenin kodu gibi anlatılmamalı |
+| Claude Code ve Codex için tek skill klasörü | İkisi de Agent Skills biçimini okur; kısa bir köprü bölümü, zamanla birbirinden ayrışacak iki kopyadan iyidir |
 | Etiketler sabit sırayla belirlenir | Sorunlar asla "framework kuralı" ya da "en iyi uygulama" etiketinin arkasına saklanmaz |
 
 ## 13. v1'in kapsamı dışında kalanlar

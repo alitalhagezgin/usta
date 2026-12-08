@@ -71,7 +71,8 @@ exclusions (quote each one):
 ```
 ":(exclude,glob)**/.env*"   ":(exclude,glob)**/*.env"   ":(exclude,glob)**/*.pem"
 ":(exclude,glob)**/*.key"   ":(exclude,glob)**/id_rsa*" ":(exclude,glob)**/credentials*.json"
-":(exclude).learn"          ":(exclude).claude"
+":(exclude).learn"          ":(exclude).claude"         ":(exclude).agents"
+":(exclude).codex"
 ":(exclude,glob)**/package-lock.json" ":(exclude,glob)**/yarn.lock"
 ":(exclude,glob)**/pnpm-lock.yaml"    ":(exclude,glob)**/poetry.lock"
 ```

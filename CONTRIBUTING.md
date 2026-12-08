@@ -1,7 +1,8 @@
 # Contributing to usta
 
-Thanks for helping. usta is a Claude Code skill: most of it is Markdown that
-tells Claude how to teach, plus two small Python scripts. Good contributions
+Thanks for helping. usta is an agent skill for Claude Code and OpenAI Codex:
+most of it is Markdown that tells the agent how to teach, plus two small Python
+scripts. Good contributions
 are often a better concept card or a sharper stack guide, not code.
 
 ## Ground rules
@@ -38,6 +39,10 @@ cp -r tests/fixtures/nextjs-app /tmp/try-usta
 cd /tmp/try-usta && git init -q && git add -A && git commit -qm initial
 mkdir -p .claude/skills && cp -r /path/to/usta/skills/usta .claude/skills/
 ```
+
+To try it in Codex, copy it to `.agents/skills/` instead, start a new Codex
+session and run `$usta`. Changes to `SKILL.md` should keep working in both
+agents: write tool-neutral instructions, or add the difference to section 0.
 
 ## Repository layout
 

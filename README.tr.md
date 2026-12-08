@@ -9,8 +9,10 @@
 
 [English](README.md) | **Türkçe**
 
-usta bir [Claude Code](https://code.claude.com/docs/en/overview) skill'i.
-Projende `/usta` yazarsın; sana kişisel bir müfredat çıkarır ve her dersi kendi
+usta, [Claude Code](https://code.claude.com/docs/en/overview) ve
+[OpenAI Codex](https://developers.openai.com/codex/skills) için bir agent
+skill'i. Projende `/usta` (Codex'te `$usta`) yazarsın; sana kişisel bir
+müfredat çıkarır ve her dersi kendi
 dosyalarından anlatır. Tıklanabilir dosya ve satır referansları verir, her
 tasarım kararını dürüstçe etiketler ve bir karar başka türlü verilseydi *senin*
 projende neyin değişeceğini gösterir.
@@ -93,9 +95,10 @@ Amaç daha fazla kod üretmek değil, anlamak: usta kaynak koduna asla dokunmaz.
 
 ## Hızlı başlangıç
 
-**Gereksinimler:** [Claude Code](https://code.claude.com/docs/en/overview).
-İsteğe bağlı: git (geçmiş ve canlı mod için) ve Python 3.8+ (daha hızlı tarama;
-Python yoksa usta, Claude'un kendi dosya araçlarıyla tarar).
+**Gereksinimler:** [Claude Code](https://code.claude.com/docs/en/overview) ya
+da [OpenAI Codex](https://developers.openai.com/codex/skills). İsteğe bağlı: git
+(geçmiş ve canlı mod için) ve Python 3.8+ (daha hızlı tarama; Python yoksa usta,
+agent'ın kendi dosya araçlarıyla tarar).
 
 **1. usta'yı indir**
 
@@ -104,7 +107,8 @@ git clone https://github.com/alitalhagezgin/usta.git
 ```
 
 **2. Projene kur** (kopya `skills/usta/` altına düşsün diye önce `skills`
-klasörünü oluştur):
+klasörünü oluştur). Aşağıdaki komutlar Claude Code içindir; Codex için
+aşağıdaki "usta'yı Codex'te kullanmak" bölümüne bak.
 
 macOS / Linux / Git Bash:
 
@@ -145,6 +149,39 @@ hedefini ve `.learn/` klasörünü `.gitignore` dosyasına ekleyip ekleyemeyece�
   yazmadan önce sorabilir; izin vermezsen usta dersleri yalnızca sohbette
   anlatmaya devam eder.
 
+### usta'yı Codex'te kullanmak
+
+usta açık [Agent Skills](https://agentskills.io) biçimini izler, bu yüzden aynı
+klasör OpenAI Codex'te de çalışır. Codex skill'leri `.agents/skills/` altında
+(projede, çalıştığın klasörden repo köküne kadar) ve `~/.agents/skills/`
+altında (bütün projeler için) arar.
+
+macOS / Linux / Git Bash:
+
+```bash
+mkdir -p <projen>/.agents/skills
+cp -r usta/skills/usta <projen>/.agents/skills/
+test -f <projen>/.agents/skills/usta/SKILL.md && echo "usta kuruldu"
+```
+
+Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "<projen>\.agents\skills" | Out-Null
+Copy-Item -Recurse "usta\skills\usta" "<projen>\.agents\skills\"
+Test-Path "<projen>\.agents\skills\usta\SKILL.md"   # True yazmalı
+```
+
+Projende yeni bir Codex oturumu aç ve `$usta` yaz ya da usta'yı `/skills`
+menüsünden seç. Codex bir skill'i tek bir mesaj için uygular; bu yüzden usta
+sana bir şey sorduğunda `$usta <cevabın>` diye cevap ver (usta bunu hatırlatır).
+
+- *usta görünmüyor:* Codex'i yeniden başlat; skill'ler açılışta bulunur. Eski
+  Codex sürümleri `.agents/skills/` yerine `~/.codex/skills/` klasörünü okur.
+- *İzinler:* usta'nın önceden onaylı komutları bir Claude Code özelliğidir.
+  Codex'te sandbox ve onay ayarların belirler; usta'nın tek ihtiyacı dosya
+  okumak, salt okunur git komutları çalıştırmak ve `.learn/` klasörüne yazmak.
+
 ## Komutlar
 
 | Komut | Ne yapar |
@@ -160,6 +197,7 @@ hedefini ve `.learn/` klasörünü `.gitignore` dosyasına ekleyip ekleyemeyece�
 | `/usta progress` | Müfredatını, kavram defterini ve cevaplarını gösterir. |
 | `/usta level <seviye>` | `başlangıç`, `orta` ya da `ileri` (İngilizce: `beginner`, `intermediate`, `advanced`). |
 
+Codex'te her komut `$usta` ile başlar (`$usta trace login`).
 Düz sorular da çalışır: "login nasıl çalışıyor?" bir trace'e, "neden Prisma?"
 bir `why` dersine dönüşür.
 
@@ -222,10 +260,10 @@ yavaşlamayı önerir. Sormadan seviyeni asla değiştirmez.
   usta yalnızca var olduklarını söyler. Kodda bulunan secret'lar `"<redacted>"`
   olarak gösterilir. Diff'ler env, anahtar ve kimlik bilgisi dosyalarını her
   zaman dışarıda bırakır.
-- **Dar izinler.** Yalnızca salt okunur git komutları ve Python önceden
-  onaylıdır.
-- **Yalnızca yerel.** Dersler projende kalır. usta, normal Claude Code
-  oturumunun ötesinde hiçbir yere bir şey göndermez.
+- **Dar izinler.** Claude Code'da yalnızca salt okunur git komutları ve Python
+  önceden onaylıdır.
+- **Yalnızca yerel.** Dersler projende kalır. usta, normal Claude Code ya da
+  Codex oturumunun ötesinde hiçbir yere bir şey göndermez.
 
 ## Desteklenen stack'ler
 

@@ -9,8 +9,9 @@
 
 **English** | [Türkçe](README.tr.md)
 
-usta is a [Claude Code](https://code.claude.com/docs/en/overview)
-skill. Type `/usta` in your project and it builds a personal curriculum, then
+usta is an agent skill for [Claude Code](https://code.claude.com/docs/en/overview)
+and [OpenAI Codex](https://developers.openai.com/codex/skills). Type `/usta`
+(in Codex: `$usta`) in your project and it builds a personal curriculum, then
 teaches each lesson from your own files, with clickable file and line
 references, honest labels on every design decision, and what would change in
 *your* project if a decision had gone the other way.
@@ -90,9 +91,10 @@ is understanding, not more generated code: usta never edits your source.
 
 ## Quick start
 
-**Requirements:** [Claude Code](https://code.claude.com/docs/en/overview).
-Optional: git (for history and live mode) and Python 3.8+ (faster scanning;
-without it usta scans with Claude's own file tools).
+**Requirements:** [Claude Code](https://code.claude.com/docs/en/overview) or
+[OpenAI Codex](https://developers.openai.com/codex/skills). Optional: git (for
+history and live mode) and Python 3.8+ (faster scanning; without it usta scans
+with the agent's own file tools).
 
 **1. Get usta**
 
@@ -101,7 +103,8 @@ git clone https://github.com/alitalhagezgin/usta.git
 ```
 
 **2. Install it into your project** (create the `skills` folder first, so the
-copy lands in `skills/usta/`):
+copy lands in `skills/usta/`). The commands below are for Claude Code; for
+Codex, see [Using usta in Codex](#using-usta-in-codex).
 
 macOS / Linux / Git Bash:
 
@@ -141,6 +144,39 @@ then your level, your goal, and whether it may add `.learn/` to `.gitignore`.
   and writes only to `.learn/`. Claude Code may still ask before writing files;
   if you deny, usta keeps teaching in chat only.
 
+### Using usta in Codex
+
+usta follows the open [Agent Skills](https://agentskills.io) format, so the same
+folder works in OpenAI Codex. Codex looks for skills in `.agents/skills/` (in
+the project, from your working folder up to the repository root) and in
+`~/.agents/skills/` (all projects).
+
+macOS / Linux / Git Bash:
+
+```bash
+mkdir -p <your-project>/.agents/skills
+cp -r usta/skills/usta <your-project>/.agents/skills/
+test -f <your-project>/.agents/skills/usta/SKILL.md && echo "usta installed"
+```
+
+Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "<your-project>\.agents\skills" | Out-Null
+Copy-Item -Recurse "usta\skills\usta" "<your-project>\.agents\skills\"
+Test-Path "<your-project>\.agents\skills\usta\SKILL.md"   # should print True
+```
+
+Start a new Codex session in your project and type `$usta`, or pick usta from
+the `/skills` menu. Codex applies a skill to one message at a time, so when
+usta asks you something, answer with `$usta <your answer>` (usta reminds you).
+
+- *usta does not appear:* restart Codex; skills are discovered at start-up.
+  Older Codex versions read `~/.codex/skills/` instead of `.agents/skills/`.
+- *Permissions:* usta's pre-approved commands are a Claude Code feature. In
+  Codex, your sandbox and approval settings decide; usta only needs to read
+  files, run read-only git commands, and write to `.learn/`.
+
 ## Commands
 
 | Command | What it does |
@@ -156,6 +192,7 @@ then your level, your goal, and whether it may add `.learn/` to `.gitignore`.
 | `/usta progress` | Shows your curriculum, concept notebook and answers. |
 | `/usta level <level>` | `beginner`, `intermediate` or `advanced` (Turkish: `başlangıç`, `orta`, `ileri`). |
 
+In Codex, every command starts with `$usta` instead (`$usta trace login`).
 Plain questions work too: "how does login work?" becomes a trace, "why Prisma?"
 becomes a `why` lesson.
 
@@ -216,10 +253,10 @@ it offers to slow down. It never changes your level without asking.
 - **Secrets stay closed.** `.env` files (including `.env.example`) are never
   opened; usta only mentions that they exist. Secrets found in code are shown
   as `"<redacted>"`. Diffs always exclude env, key and credential files.
-- **Narrow permissions.** Only read-only git commands and Python are
-  pre-approved.
+- **Narrow permissions.** In Claude Code, only read-only git commands and
+  Python are pre-approved.
 - **Local only.** Lessons stay in your project. usta sends nothing anywhere
-  beyond your normal Claude Code session.
+  beyond your normal Claude Code or Codex session.
 
 ## Supported stacks
 
