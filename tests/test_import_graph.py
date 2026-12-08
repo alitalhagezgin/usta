@@ -1,8 +1,9 @@
 """Tests for skills/usta/scripts/import_graph.py."""
 
+import shutil
 import unittest
 
-from support import CANARY, TempProject, git_available, run_script
+from support import CANARY, SCRIPTS_DIR, TempProject, git_available, run_script
 
 SCRIPT = "import_graph.py"
 
@@ -120,6 +121,15 @@ class SafetyAndErrorTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertNotIn(CANARY, stdout)
         self.assertNotIn(".env.js", data["nodes"])
+
+    def test_writes_no_bytecode_next_to_scripts(self):
+        # The skill may live inside the user's project; it must not write there.
+        cache = SCRIPTS_DIR / "__pycache__"
+        if cache.exists():
+            shutil.rmtree(cache)
+        with TempProject("express-messy") as project:
+            graph(project.path)
+        self.assertFalse(cache.exists())
 
     def test_error_returns_json_and_exit_code_1(self):
         code, _, data = graph("this/path/does/not/exist")

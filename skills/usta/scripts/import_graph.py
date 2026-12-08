@@ -25,6 +25,10 @@ import re
 import sys
 from collections import Counter, defaultdict
 
+# Importing a sibling module would write __pycache__/ next to the script, i.e.
+# inside the user's project when the skill is installed there. usta never
+# writes outside .learn/, so bytecode caching stays off.
+sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scan_project import is_secret_file, list_files, read_text, run_git  # noqa: E402
 
